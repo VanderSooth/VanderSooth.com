@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VanderSooth Hook Video Focus Group Survey</title>
+<style>
+  body { font-family: sans-serif; background: #121216; color: #f0f0f5; margin: 0; padding: 24px; }
+  .wrap { max-width: 900px; margin: 0 auto; background: #1c1c24; padding: 24px; border-radius: 8px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .item { border: 1px solid #333; padding: 14px; margin: 12px 0; border-radius: 6px; background: #23232e; }
+  video { width: 100%; max-height: 360px; margin: 10px 0; background: #000; border-radius: 4px; }
+  .demo-row { margin: 16px 0 12px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 16px 0; }
+  label { margin-right: 14px; }
+  input, select, button { padding: 6px 10px; margin: 4px 0; }
+  pre { background: #0e0e12; padding: 12px; overflow-x: auto; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-label="VanderSooth Logo">
+      <rect x="2" y="2" width="44" height="44" rx="8" fill="#2b2418" stroke="#d4af37" stroke-width="2"/>
+      <text x="24" y="30" text-anchor="middle" fill="#f5deb3" font-size="18" font-weight="bold">VS</text>
+    </svg>
+    <h1 style="margin:0;">VanderSooth Hook Video Focus Group</h1>
+  </div>
+  <p>For best viewing, watch in <strong>landscape</strong> orientation and rate each video <strong>1–10</strong>.</p>
+  <div>
+    <button type="button" onclick="reshuffle()">Randomize Order</button>
+  </div>
+  <div id="list"></div>
+  <div class="demo-row">
+    <label>Sex (optional):
+      <select id="sex">
+        <option value="">Prefer not to say</option>
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+        <option value="Non-binary/Other">Non-binary/Other</option>
+      </select>
+    </label>
+    <label>Age (optional): <input type="number" id="age" min="1" max="120" style="width:72px;"></label>
+  </div>
+  <div class="actions">
+    <button type="button" onclick="saveRatings()">Record Ratings &amp; Order</button>
+    <button type="button" onclick="copyJson()">Copy JSON</button>
+    <button type="button" onclick="downloadJson()">Download JSON</button>
+  </div>
+  <h3>Recorded Results (JSON)</h3>
+  <pre id="out">No ratings recorded yet.</pre>
+</div>
+<script>
+  const MEDIA_BASE_URL = "https://media.vandersooth.com";
+  const videos = [
+    { id: "font_liberation_serif_bold", title: "LiberationSerif-Bold", src: `${MEDIA_BASE_URL}/BigLieBase01.mp4` },
+    { id: "font_liberation_sans_bold", title: "LiberationSans-Bold", src: `${MEDIA_BASE_URL}/BigLieBase02.mp4` },
+    { id: "font_liberation_mono_bold", title: "LiberationMono-Bold", src: `${MEDIA_BASE_URL}/BigLieBase03.mp4` }
+  ];
+  let order = [];
+  let lastPayload = null;
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderList() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    order.forEach((v, idx) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <strong>Display #${idx + 1}: ${v.title}</strong>
+        <video controls preload="metadata" src="${v.src}"></video>
+        <label>Rating (1–10):
+          <input type="number" min="1" max="10" id="rate_${v.id}" style="width:70px;">
+        </label>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function reshuffle() {
+    order = shuffleArray(videos);
+    renderList();
+  }
+
+  function buildPayload() {
+    const rows = order.map((v, idx) => {
+      const val = document.getElementById("rate_" + v.id).value;
+      return {
+        display_order: idx + 1,
+        video_id: v.id,
+        font: v.title,
+        rating_1_to_10: val === "" ? null : Number(val)
+      };
+    });
+    return {
+      timestamp: new Date().toISOString(),
+      sex: document.getElementById("sex").value || null,
+      age: document.getElementById("age").value ? Number(document.getElementById("age").value) : null,
+      results: rows
+    };
+  }
+
+  function saveRatings() {
+    lastPayload = buildPayload();
+    document.getElementById("out").textContent = JSON.stringify(lastPayload, null, 2);
+  }
+
+  async function copyJson() {
+    const payload = lastPayload || buildPayload();
+    const text = JSON.stringify(payload, null, 2);
+    document.getElementById("out").textContent = text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    }
+  }
+
+  function downloadJson() {
+    const payload = lastPayload || buildPayload();
+    const text = JSON.stringify(payload, null, 2);
+    document.getElementById("out").textContent = text;
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vandersooth_hook_ratings.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  reshuffle();
+</script>
+</body>
+</html>

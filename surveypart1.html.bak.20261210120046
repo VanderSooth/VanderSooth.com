@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VanderSooth Hook Video Focus Group Survey</title>
+<style>
+  body { font-family: sans-serif; background: #121216; color: #f0f0f5; margin: 0; padding: 24px; }
+  .wrap { max-width: 900px; margin: 0 auto; background: #1c1c24; padding: 24px; border-radius: 8px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .item { border: 1px solid #333; padding: 14px; margin: 12px 0; border-radius: 6px; background: #23232e; }
+  video { width: 100%; max-height: 360px; background: #000; border-radius: 4px; }
+  .controls { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .demo { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; padding: 12px; background: #23232e; border-radius: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  button { padding: 10px 16px; border: 0; border-radius: 5px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div>
+      <h1 style="margin:0;">VanderSooth Hook Video Survey</h1>
+      <p style="margin:4px 0 0;color:#bbb;">Watch each clip, rate 1-10, then click Record Ratings &amp; Order.</p>
+    </div>
+  </div>
+  <div id="list"></div>
+  <div class="demo">
+    <label>Sex (optional):
+      <select id="sex">
+        <option value="">Prefer not to say</option>
+        <option value="Female">Female</option>
+        <option value="Male">Male</option>
+        <option value="Non-binary/Other">Non-binary/Other</option>
+      </select>
+    </label>
+    <label>Age (optional): <input type="number" id="age" min="1" max="120" style="width:72px;"></label>
+  </div>
+  <div class="actions">
+    <button type="button" id="postBtn" onclick="postResults()">Record Ratings &amp; Order</button>
+  </div>
+  <p id="postStatus" style="margin:10px 0 0;color:#9fd39f;"></p>
+</div>
+<script>
+  const MEDIA_BASE_URL = "https://media.vandersooth.com";
+  const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzoB06b1luo1PQVnL-oblbBqCM0pVx29qT6eH8HU1EDDL8n1_K4ftZ45c2wxjI7WG8F/exec";
+  const videos = [
+    { id: "font_liberation_serif_bold", title: "Clip 1", src: `${MEDIA_BASE_URL}/BigLieBase01.mp4` },
+    { id: "font_liberation_sans_bold", title: "Clip 2", src: `${MEDIA_BASE_URL}/BigLieBase02.mp4` },
+    { id: "font_liberation_mono_bold", title: "Clip 3", src: `${MEDIA_BASE_URL}/BigLieBase03.mp4` }
+  ];
+  let order = [];
+  let lastPayload = null;
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function reshuffle() {
+    order = shuffleArray(videos);
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    order.forEach((v, idx) => {
+      const div = document.createElement("div");
+      div.className = "item";
+      const opts = Array.from({ length: 10 }, (_, k) => `<option value="${k + 1}">${k + 1}</option>`).join("");
+      div.innerHTML = `
+        <h3 style="margin:0 0 8px;">#${idx + 1} - ${v.title}</h3>
+        <video controls preload="metadata" src="${v.src}"></video>
+        <div class="controls">
+          <label>Rating (1-10):
+            <select id="rating_${v.id}">
+              <option value="">--</option>
+              ${opts}
+            </select>
+          </label>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function buildPayload() {
+    const rows = order.map((v, idx) => {
+      const val = document.getElementById(`rating_${v.id}`).value;
+      return {
+        display_order: idx + 1,
+        video_id: v.id,
+        rating_1_to_10: val ? Number(val) : null
+      };
+    });
+    return {
+      timestamp: new Date().toISOString(),
+      sex: document.getElementById("sex").value || null,
+      age: document.getElementById("age").value ? Number(document.getElementById("age").value) : null,
+      results: rows
+    };
+  }
+
+  async function postResults() {
+    const statusEl = document.getElementById("postStatus");
+    const btnEl = document.getElementById("postBtn");
+    const payload = buildPayload();
+    lastPayload = payload;
+
+    if (btnEl) btnEl.disabled = true;
+    if (statusEl) {
+      statusEl.style.color = "#e6d08a";
+      statusEl.textContent = "Posting results...";
+    }
+
+    try {
+      await fetch(WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (statusEl) {
+        statusEl.style.color = "#9fd39f";
+        statusEl.textContent = "Results posted. Thank you.";
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "#f28b82";
+        statusEl.textContent = "Post failed: " + err.message;
+      }
+    } finally {
+      if (btnEl) btnEl.disabled = false;
+    }
+  }
+
+  reshuffle();
+</script>
+</body>
+</html>
