@@ -8,49 +8,191 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#0e0e11; --panel:#16161b; --gold:#d4af37; --text:#efe9dc; --muted:#b8b0a0; }
+    :root {
+      --bg:#0e0e11;
+      --panel:#16161b;
+      --panel-2:#1d1d24;
+      --gold:#d4af37;
+      --gold-soft:#a88928;
+      --text:#efe9dc;
+      --muted:#b8b0a0;
+      --border:#2d2d37;
+    }
     *, *::before, *::after { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:'EB Garamond',Georgia,serif; }
-    .wrap { max-width:960px; margin:0 auto; padding:48px 20px; text-align:center; }
-    h1 { font-family:'Cinzel',Georgia,serif; color:var(--gold); letter-spacing:0.06em; margin:16px 0 8px; }
-    .cta-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:28px 0; }
-    button { font-family:'Cinzel',serif; padding:14px 24px; border-radius:6px; cursor:pointer; font-size:0.95rem; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:'EB Garamond',Georgia,serif;
+      line-height:1.6;
+    }
+    a { color:var(--gold); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+
+    header.nav {
+      position:sticky; top:0; z-index:20;
+      background:rgba(14,14,17,0.92);
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner {
+      max-width:1040px; margin:0 auto; padding:14px 20px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    }
+    .brand {
+      font-family:'Cinzel',Georgia,serif; color:var(--gold); font-weight:700;
+      letter-spacing:0.08em; font-size:1.05rem;
+    }
+    .nav-links { display:flex; gap:18px; align-items:center; flex-wrap:wrap; font-size:0.98rem; }
+    .nav-btn {
+      font-family:'Cinzel',serif; font-size:0.82rem; padding:8px 14px;
+      border-radius:6px; border:1px solid var(--gold); background:transparent; color:var(--gold); cursor:pointer;
+    }
+
+    .wrap { max-width:1040px; margin:0 auto; padding:48px 20px; }
+    .hero { text-align:center; padding:24px 0 36px; }
+    .eyebrow {
+      display:inline-block; font-family:'Cinzel',serif; font-size:0.82rem;
+      letter-spacing:0.16em; text-transform:uppercase; color:var(--gold);
+      border:1px solid var(--gold-soft); padding:4px 12px; border-radius:999px;
+    }
+    h1 {
+      font-family:'Cinzel',Georgia,serif; color:var(--gold);
+      letter-spacing:0.06em; font-size:clamp(2rem,4.5vw,3.2rem); margin:16px 0 6px;
+    }
+    .subtitle { font-family:'Cinzel',serif; font-size:1.15rem; color:var(--text); margin:0 0 18px; }
+    .lead { max-width:740px; margin:0 auto 24px; color:var(--muted); font-size:1.12rem; }
+    .cta-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:20px 0 10px; }
+    button { font-family:'Cinzel',serif; padding:13px 22px; border-radius:6px; cursor:pointer; font-size:0.92rem; }
     .btn-gold { background:var(--gold); color:#111; border:none; font-weight:700; }
     .btn-ghost { background:transparent; color:var(--gold); border:1px solid var(--gold); }
-    .badges { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; color:var(--muted); font-size:0.95rem; }
-    .badge { border:1px solid #2d2d37; background:var(--panel); padding:8px 14px; border-radius:999px; }
-    dialog { background:var(--panel); color:var(--text); border:1px solid var(--gold); border-radius:8px; max-width:680px; width:92%; padding:24px; }
-    dialog::backdrop { background:rgba(0,0,0,0.75); }
+
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin:28px 0; }
+    .card {
+      background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:22px;
+    }
+    .milestone-tag {
+      font-family:'Cinzel',serif; font-size:0.78rem; letter-spacing:0.12em;
+      color:var(--gold); text-transform:uppercase; margin-bottom:6px;
+    }
+    .card h2, .card h3 { font-family:'Cinzel',Georgia,serif; color:var(--gold); margin:0 0 8px; }
+    .card p { margin:0; color:var(--muted); }
+
+    .section { margin-top:44px; }
+    .section-head { text-align:center; margin-bottom:20px; }
+    .section-head h2 { font-family:'Cinzel',Georgia,serif; color:var(--gold); margin:0 0 8px; font-size:1.7rem; }
+    .section-head p { max-width:740px; margin:0 auto; color:var(--muted); }
+    .pills { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
+    .pill {
+      background:var(--panel-2); border:1px solid var(--border); color:var(--text);
+      padding:8px 16px; border-radius:999px; font-family:'Cinzel',serif; font-size:0.85rem;
+    }
+
+    .edition-box {
+      background:var(--panel); border:1px solid var(--gold-soft); border-radius:10px;
+      padding:28px; margin-top:44px;
+    }
+    .edition-box ul { list-style:none; padding:0; margin:14px 0 18px; }
+    .edition-box li { margin:8px 0; color:var(--text); }
+    .star-note { color:var(--gold); font-style:italic; margin:10px 0 18px; }
+
+    dialog {
+      background:var(--panel); color:var(--text); border:1px solid var(--gold);
+      border-radius:8px; max-width:720px; width:92%; padding:24px;
+    }
+    dialog::backdrop { background:rgba(0,0,0,0.78); }
     .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
-    input[type=email] { width:100%; padding:12px; margin:12px 0; background:#0e0e11; color:var(--text); border:1px solid #444; border-radius:4px; }
+    input[type=email] {
+      width:100%; padding:12px; margin:12px 0; background:#0e0e11;
+      color:var(--text); border:1px solid #444; border-radius:4px;
+    }
     video { width:100%; border-radius:6px; background:#000; border:1px solid #333; }
-    footer { margin-top:56px; color:var(--muted); font-size:0.9rem; }
+
+    footer {
+      margin-top:56px; padding:28px 20px; border-top:1px solid var(--border);
+      text-align:center; color:var(--muted); font-size:0.95rem;
+    }
+    footer p { margin:4px 0; }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <svg width="72" height="72" viewBox="0 0 72 72" aria-label="VanderSooth Quill and Axe Emblem">
-      <circle cx="36" cy="36" r="33" fill="#16161b" stroke="#d4af37" stroke-width="2.5" />
-      <path d="M18 54 L52 20" stroke="#efe9dc" stroke-width="3" stroke-linecap="round" />
-      <path d="M22 18 L50 46 M44 46 L52 52 L46 54" stroke="#d4af37" stroke-width="3" stroke-linecap="round" fill="none" />
-    </svg>
-    <h1>The Legend of VanderSooth</h1>
-    <p>Book 1: The Big Lie — Kickstarter Edition by D.M. Pitt</p>
-    <div class="cta-row">
-      <button class="btn-gold" onclick="document.getElementById('signupDlg').showModal()">Notify Me on Kickstarter Launch</button>
-      <button class="btn-ghost" onclick="openTeaser()">Watch 105s Teaser</button>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">VanderSooth</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/walloffame">Wall of Fame</a>
+        <a href="#story-stem">Story/STEM</a>
+        <button type="button" class="nav-btn" onclick="openSignup()">Notify Me</button>
+      </nav>
     </div>
-    <div class="badges">
-      <span class="badge">Manuscript: Complete</span>
-      <span class="badge">Hardcover Run: 200 (150 Public)</span>
-      <span class="badge">Pre-Launch: Email-Only Alerts</span>
-    </div>
-    <footer>VanderSooth Entertainment LLC &middot; Marlborough, MA &middot; vandersooth.com</footer>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <span class="eyebrow">Kickstarter Edition</span>
+      <h1>THE LEGEND OF VANDERSOOTH</h1>
+      <p class="subtitle">Book 1: The Big Lie</p>
+      <p class="lead">
+        Plato told the world Atlantis sank beneath the sea. He never knew it was The Big Lie&mdash;a
+        centuries-old pact kept by the LumberPirates. Choose your next step below: reserve launch
+        notification or watch the 105-second teaser cut.
+      </p>
+      <div class="cta-row">
+        <button type="button" class="btn-gold" onclick="openSignup()">Sign Up for Kickstarter</button>
+        <button type="button" class="btn-ghost" onclick="openTeaser()">Watch Teaser Video</button>
+      </div>
+    </section>
+
+    <section class="grid-3" aria-label="Production Milestones">
+      <article class="card">
+        <div class="milestone-tag">Milestone 01</div>
+        <h2>Manuscript Complete</h2>
+        <p>Full Book 1 draft locked for pre-publication release.</p>
+      </article>
+      <article class="card">
+        <div class="milestone-tag">Milestone 02</div>
+        <h2>Original Score &amp; Lore In Production</h2>
+        <p>116 AD paintings, sea shanties, and Hybrid Master Cut.</p>
+      </article>
+      <article class="card">
+        <div class="milestone-tag">Milestone 03</div>
+        <h2>Kickstarter Pre-Launch Open</h2>
+        <p>Email-only launch alerts&mdash;no phone numbers or SMS.</p>
+      </article>
+    </section>
+
+    <section class="section" id="story-stem">
+      <div class="section-head">
+        <h2>Dual-Market Adventure</h2>
+        <p class="subtitle" style="font-size:1rem;color:var(--gold);">Fantasy Adventure Meets Real Engineering</p>
+        <p>
+          Eleven-year-old twins VanderSooth (a budding bridge &amp; truss engineer) and VanderBella
+          (an Engineer of Words) voyage alongside Merlin and Admiral Scally across 116 AD Atlantis-inspired realms.
+        </p>
+      </div>
+      <div class="pills">
+        <span class="pill">116 AD History</span>
+        <span class="pill">Statics &amp; Truss Logic</span>
+        <span class="pill">E.O.W. Vocabulary</span>
+      </div>
+    </section>
+
+    <section class="edition-box" aria-label="Collector Edition">
+      <div class="milestone-tag">Collector Edition</div>
+      <h3>200-Copy Hardcover Run</h3>
+      <ul>
+        <li>&bull; 150 signed &amp; numbered public backer copies.</li>
+        <li>&bull; 50 reserved for literary agents, trade publishers, and archives.</li>
+      </ul>
+      <p class="star-note">Verified backers earn &#9733; referral stars.</p>
+      <a href="/walloffame">Preview Wall of Fame &rarr;</a>
+    </section>
   </main>
 
   <dialog id="signupDlg">
     <h2 style="font-family:Cinzel,serif;color:var(--gold);margin-top:0;">Kickstarter Launch Alert</h2>
-    <p style="color:var(--muted);">Email only&mdash;no phone numbers, no SMS, no spam.</p>
+    <p style="color:var(--muted);">Email-only launch alerts&mdash;no phone numbers or SMS.</p>
     <form id="leadForm" method="post">
       <label class="hp" for="website_url">Leave blank</label>
       <input class="hp" id="website_url" name="website_url" tabindex="-1" autocomplete="off" />
@@ -73,10 +215,19 @@
     </div>
   </dialog>
 
+  <footer>
+    <p><strong>D.M. Pitt</strong> &mdash; VanderSooth Entertainment LLC</p>
+    <p>Marlborough, MA &bull; vandersooth.com</p>
+    <p><a href="mailto:vandersooth@gmail.com">vandersooth@gmail.com</a></p>
+    <p>Email launch alerts only &bull; Zero SMS/phone collection</p>
+  </footer>
+
   <script>
     const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQce0G7uc72Y2uShbQAY1rRFd5y2IGkyz2uP9-YYcSPBC4MRX1EOlo9yUEt90l2VSngQ/exec";
+    const signupDlg = document.getElementById("signupDlg");
     const teaserDlg = document.getElementById("videoDlg");
     const teaserPlayer = document.getElementById("teaserPlayer");
+    function openSignup() { signupDlg.showModal(); }
     function openTeaser() { teaserDlg.showModal(); teaserPlayer.play().catch(() => {}); }
     function stopTeaser() { teaserPlayer.pause(); teaserPlayer.currentTime = 0; }
     function closeTeaser() { stopTeaser(); teaserDlg.close(); }
