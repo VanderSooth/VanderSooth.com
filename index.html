@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root { --bg:#0e0e11; --panel:#16161b; --gold:#d4af37; --text:#efe9dc; --muted:#b8b0a0; }
-    * { box-sizing:border-box; }
+    *, *::before, *::after { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--text); font-family:'EB Garamond',Georgia,serif; }
     .wrap { max-width:960px; margin:0 auto; padding:48px 20px; text-align:center; }
     h1 { font-family:'Cinzel',Georgia,serif; color:var(--gold); letter-spacing:0.06em; margin:16px 0 8px; }
@@ -19,10 +19,11 @@
     .btn-ghost { background:transparent; color:var(--gold); border:1px solid var(--gold); }
     .badges { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; color:var(--muted); font-size:0.95rem; }
     .badge { border:1px solid #2d2d37; background:var(--panel); padding:8px 14px; border-radius:999px; }
-    dialog { background:var(--panel); color:var(--text); border:1px solid var(--gold); border-radius:8px; max-width:540px; width:92%; padding:24px; }
+    dialog { background:var(--panel); color:var(--text); border:1px solid var(--gold); border-radius:8px; max-width:680px; width:92%; padding:24px; }
     dialog::backdrop { background:rgba(0,0,0,0.75); }
-    .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; } /* Honeypot for bots */
+    .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
     input[type=email] { width:100%; padding:12px; margin:12px 0; background:#0e0e11; color:var(--text); border:1px solid #444; border-radius:4px; }
+    video { width:100%; border-radius:6px; background:#000; border:1px solid #333; }
     footer { margin-top:56px; color:var(--muted); font-size:0.9rem; }
   </style>
 </head>
@@ -37,23 +38,23 @@
     <p>Book 1: The Big Lie — Kickstarter Edition by D.M. Pitt</p>
     <div class="cta-row">
       <button class="btn-gold" onclick="document.getElementById('signupDlg').showModal()">Notify Me on Kickstarter Launch</button>
-      <button class="btn-ghost" onclick="document.getElementById('videoDlg').showModal()">Watch 105s Teaser</button>
+      <button class="btn-ghost" onclick="openTeaser()">Watch 105s Teaser</button>
     </div>
     <div class="badges">
       <span class="badge">Manuscript: Complete</span>
       <span class="badge">Hardcover Run: 200 (150 Public)</span>
       <span class="badge">Pre-Launch: Email-Only Alerts</span>
     </div>
-    <footer>VanderSooth Entertainment LLC · Marlborough, MA · vandersooth.com</footer>
+    <footer>VanderSooth Entertainment LLC &middot; Marlborough, MA &middot; vandersooth.com</footer>
   </main>
 
   <dialog id="signupDlg">
     <h2 style="font-family:Cinzel,serif;color:var(--gold);margin-top:0;">Kickstarter Launch Alert</h2>
-    <p style="color:var(--muted);">Email only—no phone numbers, no SMS, no spam.</p>
+    <p style="color:var(--muted);">Email only&mdash;no phone numbers, no SMS, no spam.</p>
     <form id="leadForm" method="post">
-      <label class="hp" for="company_website">Leave blank</label>
-      <input class="hp" id="company_website" name="company_website" tabindex="-1" autocomplete="off" />
-      <input type="email" id="leadEmail" name="email" required maxlength="180" placeholder="you@example.com" />
+      <label class="hp" for="website_url">Leave blank</label>
+      <input class="hp" id="website_url" name="website_url" tabindex="-1" autocomplete="off" />
+      <input type="email" id="leadEmail" name="email" required maxlength="120" placeholder="you@example.com" />
       <div style="display:flex;gap:10px;justify-content:flex-end;">
         <button type="button" class="btn-ghost" onclick="document.getElementById('signupDlg').close()">Close</button>
         <button type="submit" class="btn-gold">Join List</button>
@@ -62,25 +63,28 @@
     </form>
   </dialog>
 
-  <dialog id="videoDlg">
+  <dialog id="videoDlg" onclose="stopTeaser()">
     <h2 style="font-family:Cinzel,serif;color:var(--gold);margin-top:0;">105-Second Hybrid Master Teaser</h2>
-    <p style="color:var(--muted);">Swap SRC below with your unlisted YouTube embed or self-hosted MP4 URL once uploaded.</p>
-    <div style="aspect-ratio:16/9;background:#000;border:1px solid #333;display:flex;align-items:center;justify-content:center;color:var(--muted);">
-      Teaser Embed Slot (Unlisted YouTube / MP4)
-    </div>
+    <video id="teaserPlayer" controls preload="metadata" playsinline>
+      <source src="https://media.vandersooth.com/BigLieBase01.mp4" type="video/mp4" />
+    </video>
     <div style="margin-top:14px;text-align:right;">
-      <button type="button" class="btn-ghost" onclick="document.getElementById('videoDlg').close()">Close</button>
+      <button type="button" class="btn-ghost" onclick="closeTeaser()">Close</button>
     </div>
   </dialog>
 
   <script>
-    // Replace WEBHOOK_URL with your deployed Google Apps Script doPost endpoint.
-    const WEBHOOK_URL = "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec";
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyQce0G7uc72Y2uShbQAY1rRFd5y2IGkyz2uP9-YYcSPBC4MRX1EOlo9yUEt90l2VSngQ/exec";
+    const teaserDlg = document.getElementById("videoDlg");
+    const teaserPlayer = document.getElementById("teaserPlayer");
+    function openTeaser() { teaserDlg.showModal(); teaserPlayer.play().catch(() => {}); }
+    function stopTeaser() { teaserPlayer.pause(); teaserPlayer.currentTime = 0; }
+    function closeTeaser() { stopTeaser(); teaserDlg.close(); }
     document.getElementById("leadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const honeypot = document.getElementById("company_website").value.trim();
+      const honeypot = document.getElementById("website_url").value.trim();
       const statusEl = document.getElementById("leadStatus");
-      if (honeypot) { statusEl.textContent = "Recorded."; return; } // Silent bot sink
+      if (honeypot) { statusEl.textContent = "Recorded."; return; }
       const lastSubmit = Number(localStorage.getItem("vs_last_submit") || "0");
       if (Date.now() - lastSubmit < 30000) {
         statusEl.textContent = "Please wait 30 seconds before submitting again.";
@@ -90,9 +94,12 @@
       const params = new URLSearchParams(window.location.search);
       const payload = {
         email,
-        source: params.get("utm_source") || "web_landing",
-        campaign: params.get("utm_campaign") || "prelaunch",
-        ts: new Date().toISOString()
+        website_url: "",
+        source: "vandersooth.com",
+        utm_source: params.get("utm_source") || "direct",
+        utm_medium: params.get("utm_medium") || "none",
+        utm_campaign: params.get("utm_campaign") || "prelaunch",
+        utm_content: params.get("utm_content") || "none"
       };
       try {
         await fetch(WEBHOOK_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
